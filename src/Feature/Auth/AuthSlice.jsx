@@ -15,18 +15,21 @@ export const register = createAsyncThunk(
   }
 );
 
-/* ================= VERIFY OTP ================= */
-export const verifyOtp = createAsyncThunk(
-  'auth/verifyOtp',
+/* ================= LOGIN ================= */
+export const login = createAsyncThunk(
+  'auth/login',
   async (data, { rejectWithValue }) => {
     try {
-      const res = await authAPI.verifyOtp(data);
+      const res = await authAPI.login(data);
 
-      Cookies.set('token', res.token, {
-        expires: 7,
-        secure: false, // true in production (HTTPS)
-        sameSite: 'strict',
-      });
+      // Only store token if backend returns token
+      if (res.token) {
+        Cookies.set('token', res.token, {
+          expires: 7,
+          secure: false,
+          sameSite: 'strict',
+        });
+      }
 
       return res;
     } catch (error) {
@@ -35,19 +38,35 @@ export const verifyOtp = createAsyncThunk(
   }
 );
 
-/* ================= LOGIN ================= */
-export const login = createAsyncThunk(
-  'auth/login',
+/* ================= VERIFY OTP ================= */
+export const verifyOtp = createAsyncThunk(
+  'auth/verifyOtp',
   async (data, { rejectWithValue }) => {
     try {
-      const res = await authAPI.login(data);
+      const res = await authAPI.verifyOtp(data);
 
-      Cookies.set('token', res.token, {
-        expires: 7,
-        secure: false,
-        sameSite: 'strict',
-      });
+      // Save token in cookie
+      if (res.token) {
+        Cookies.set('token', res.token, {
+          expires: 7,
+          secure: false,
+          sameSite: 'strict',
+        });
+      }
 
+      return res;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
+/* ================= RESEND OTP ================= */
+export const resendOtp = createAsyncThunk(
+  'auth/resendOtp',
+  async (data, { rejectWithValue }) => {
+    try {
+      const res = await authAPI.resendOtp(data);
       return res;
     } catch (error) {
       return rejectWithValue(error.message);
@@ -100,6 +119,21 @@ const authSlice = createSlice({
         state.error = action.payload;
       })
 
+      /* LOGIN */
+      .addCase(login.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(login.fulfilled, (state, action) => {
+        state.loading = false;
+        state.user = action.payload.user || null;
+        state.token = action.payload.token || null;
+      })
+      .addCase(login.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+
       /* VERIFY OTP */
       .addCase(verifyOtp.pending, (state) => {
         state.loading = true;
@@ -115,17 +149,15 @@ const authSlice = createSlice({
         state.error = action.payload;
       })
 
-      /* LOGIN */
-      .addCase(login.pending, (state) => {
+      /* RESEND OTP */
+      .addCase(resendOtp.pending, (state) => {
         state.loading = true;
         state.error = null;
       })
-      .addCase(login.fulfilled, (state, action) => {
+      .addCase(resendOtp.fulfilled, (state) => {
         state.loading = false;
-        state.user = action.payload.user;
-        state.token = action.payload.token;
       })
-      .addCase(login.rejected, (state, action) => {
+      .addCase(resendOtp.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
       })
