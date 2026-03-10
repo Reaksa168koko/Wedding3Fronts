@@ -14,16 +14,16 @@ const Register = () => {
   const [password, setPassword] = useState('');
   const [agreeTerms, setAgreeTerms] = useState(false);
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    try {
-      await dispatch(register({ name, email, password })).unwrap();
-     console.log( await dispatch(register({ name, email, password })).unwrap());
-      navigate('/', { state: { email } });
-    } catch (err) {
-      console.error('Registration failed:', err);
-    }
-  };
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const result = await dispatch(register({ name, email, password })).unwrap();
+    console.log(result);
+    navigate('/', { state: { email } });
+  } catch (err) {
+    console.error('Registration failed:', err);
+  }
+};
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-50 to-slate-100 p-4">

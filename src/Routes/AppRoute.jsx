@@ -18,8 +18,6 @@ const AppRoute = () => {
         <Route path="/" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/verifyOtp" element={<VerifyOtp />} />
-
-     
         <Route element={<ProtectRoute allowedRoles={["admin"]} />}>
           <Route element={<Mainlayout />}>
             <Route path="/dashboard" element={<DasboardCard />} />
@@ -28,8 +26,6 @@ const AppRoute = () => {
             <Route path="/transaction" element={<TransactionCard />} />
           </Route>
         </Route>
-
-     
         <Route
           path="/unauthorized"
           element={<div>403 - Unauthorized</div>}

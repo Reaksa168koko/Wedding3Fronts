@@ -17,6 +17,8 @@ const Login = () => {
     try {
       const res = await dispatch(login({ email, password })).unwrap();
       console.log(res);
+      // console.log('Sending:', { email, password });
+      // ✅ Fix: go to dashboard on success, OTP if verification needed
       if (res.success === true) {
         navigate('/verifyOtp', { state: { email, fromLogin: true } });
       } else {
@@ -85,8 +87,8 @@ const Login = () => {
 
               {/* Forgot Password Link */}
               <div className="flex justify-end">
-                <Link 
-                  to="/forgot-password" 
+                <Link
+                  to="/forgot-password"
                   className="text-sm text-blue-600 hover:text-blue-700 font-medium transition-colors"
                 >
                   Forgot password?

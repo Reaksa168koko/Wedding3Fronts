@@ -29,6 +29,11 @@ const handleSubmit = async (e) => {
   try {
     const response = await dispatch(verifyOtp({ email, otp })).unwrap();
     console.log('OTP verified:', response);
+
+    if (response.token) {
+      localStorage.setItem('token', response.token);
+    }
+
     navigate('/dashboard');
   } catch (err) {
     console.error('OTP verification failed:', err);

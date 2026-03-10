@@ -2,6 +2,17 @@ import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
 import * as authAPI from '../../Api/Auth';
 import Cookies from 'js-cookie';
 
+// ✅ Safe parse helper — handles null, "undefined", or invalid JSON
+const safeParseUser = () => {
+  try {
+    const raw = localStorage.getItem('user');
+    if (!raw || raw === 'undefined') return null;
+    return JSON.parse(raw);
+  } catch {
+    return null;
+  }
+};
+
 /* ================= REGISTER ================= */
 export const register = createAsyncThunk(
   'auth/register',
@@ -22,13 +33,16 @@ export const login = createAsyncThunk(
     try {
       const res = await authAPI.login(data);
 
-      // Only store token if backend returns token
       if (res.token) {
         Cookies.set('token', res.token, {
           expires: 7,
           secure: false,
           sameSite: 'strict',
         });
+      }
+
+      if (res.user) {
+        localStorage.setItem('user', JSON.stringify(res.user)); // ✅ only save if user exists
       }
 
       return res;
@@ -45,13 +59,16 @@ export const verifyOtp = createAsyncThunk(
     try {
       const res = await authAPI.verifyOtp(data);
 
-      // Save token in cookie
       if (res.token) {
         Cookies.set('token', res.token, {
           expires: 7,
           secure: false,
           sameSite: 'strict',
         });
+      }
+
+      if (res.user) {
+        localStorage.setItem('user', JSON.stringify(res.user)); // ✅ only save if user exists
       }
 
       return res;
@@ -83,6 +100,7 @@ export const logout = createAsyncThunk(
       await authAPI.logout(token);
 
       Cookies.remove('token');
+      localStorage.removeItem('user'); // ✅ clear user
       return true;
     } catch (error) {
       return rejectWithValue(error.message);
@@ -94,7 +112,7 @@ export const logout = createAsyncThunk(
 const authSlice = createSlice({
   name: 'auth',
   initialState: {
-    user: null,
+    user: safeParseUser(), // ✅ safe parse on refresh
     token: Cookies.get('token') || null,
     loading: false,
     error: null,
